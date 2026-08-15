@@ -1,0 +1,27 @@
+# Cloudflare Pages / Netlify header rules
+# Fixes the "cf-cache-status: DYNAMIC, no Cache-Control" problem measured on the live site.
+
+/img/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Next.js build output is content-hashed, so it can be cached forever.
+/_next/static/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# HTML documents: the export writes /index.html and /about-us/index.html, so the
+# page URLs are "/" and "/<page>/".
+/
+  Cache-Control: public, max-age=0, must-revalidate
+
+/*/
+  Cache-Control: public, max-age=0, must-revalidate
+
+/*.html
+  Cache-Control: public, max-age=0, must-revalidate
+
+# Security headers apply everywhere.
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: SAMEORIGIN
+  Permissions-Policy: geolocation=(), microphone=(), camera=()
