@@ -53,6 +53,19 @@ const server = createServer(async (req, res) => {
   res.end((await isFile(notFound)) ? await readFile(notFound) : "Not found");
 });
 
-server.listen(port, () => {
-  console.log(`Serving out/ at http://localhost:${port}`);
+// If the port is taken (a dev server still running, say), step up instead of crashing.
+let attempt = port;
+server.on("error", (err) => {
+  if (err.code === "EADDRINUSE" && attempt < port + 10) {
+    console.log(`Port ${attempt} is in use, trying ${attempt + 1}...`);
+    server.listen(++attempt);
+    return;
+  }
+  throw err;
 });
+
+server.on("listening", () => {
+  console.log(`Serving out/ at http://localhost:${attempt}`);
+});
+
+server.listen(attempt);
